@@ -439,6 +439,14 @@ ul {
   border-radius: 4px;
 }
 
+/* Loading */
+
+.loading {
+  font-size: 0.9375rem;
+  color: var(--color-text-muted);
+  padding: 2rem 0;
+}
+
 /* Utilities */
 
 .empty-state {

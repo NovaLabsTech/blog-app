@@ -34,21 +34,11 @@ studio-chrisblog/     # Sanity Studio (content management)
 | `/blog`       | All posts           |
 | `/blog/:slug` | Single post         |
 
-## Deploy to Vercel
+## Sanity CMS
 
-1. Push this repo to GitHub
-2. Import the project at [vercel.com/new](https://vercel.com/new)
-3. Vercel auto-detects Vite — no extra config needed
-4. Add environment variables (when Sanity is connected):
-   - `VITE_SANITY_PROJECT_ID`
-   - `VITE_SANITY_DATASET` (usually `production`)
-   - `VITE_SANITY_API_VERSION` (e.g. `2024-01-01`)
+The blog fetches posts from Sanity project `al9s48yf` (dataset: `production`).
 
-`vercel.json` is included for React Router client-side routing.
-
-## Sanity Studio
-
-The CMS lives in `studio-chrisblog/`:
+### 1. Run the studio locally
 
 ```bash
 cd studio-chrisblog
@@ -56,8 +46,45 @@ npm install
 npm run dev
 ```
 
-Deploy the studio with `npm run deploy` from that folder.
+Open the studio, create **Post** documents, and publish them.
 
-## Environment variables
+### 2. Environment variables
 
-Copy `.env.example` to `.env` and fill in your Sanity project details for local development.
+Copy `.env.example` to `.env` for local dev:
+
+```
+VITE_SANITY_PROJECT_ID=al9s48yf
+VITE_SANITY_DATASET=production
+VITE_SANITY_API_VERSION=2024-01-01
+```
+
+Add the same variables in **Vercel → Project Settings → Environment Variables**.
+
+### 3. Allow your domain (CORS)
+
+In [sanity.io/manage](https://www.sanity.io/manage) → your project → **API** → **CORS origins**, add:
+
+- `http://localhost:5173`
+- Your Vercel URL (e.g. `https://blog-app.vercel.app`)
+
+Without this, the live site cannot fetch posts from the browser.
+
+### 4. Deploy the studio (optional)
+
+```bash
+cd studio-chrisblog
+npm run deploy
+```
+
+## Deploy to Vercel
+
+1. Push to GitHub
+2. Import at [vercel.com/new](https://vercel.com/new)
+3. Add the Sanity env variables above
+4. Configure CORS in Sanity
+
+`vercel.json` is included for React Router client-side routing.
+
+## Fallback content
+
+If Sanity has no published posts yet, the blog shows placeholder posts until content is added in the studio.

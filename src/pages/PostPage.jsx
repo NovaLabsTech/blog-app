@@ -1,12 +1,22 @@
 import { Link, useParams } from 'react-router-dom';
-import { getPostBySlug } from '../utils/posts';
+import Loading from '../components/Loading';
+import PostContent from '../components/PostContent';
+import { usePost } from '../hooks/usePost';
 import { formatDate } from '../utils/formatDate';
 
 export default function PostPage() {
   const { slug } = useParams();
-  const post = getPostBySlug(slug);
+  const { post, loading, error } = usePost(slug);
 
-  if (!post) {
+  if (loading) {
+    return (
+      <div className="container page">
+        <Loading />
+      </div>
+    );
+  }
+
+  if (error || !post) {
     return (
       <div className="container page">
         <div className="not-found">
@@ -29,6 +39,7 @@ export default function PostPage() {
       <header className="post__header">
         <div className="post__meta">
           <time dateTime={post.publishedAt}>{formatDate(post.publishedAt)}</time>
+          {post.author && <span> · {post.author}</span>}
         </div>
         <h1 className="post__title">{post.title}</h1>
         {post.tags?.length > 0 && (
@@ -42,10 +53,7 @@ export default function PostPage() {
         )}
       </header>
 
-      <div
-        className="post__content"
-        dangerouslySetInnerHTML={{ __html: post.content }}
-      />
+      <PostContent body={post.body} content={post.content} />
     </article>
   );
 }

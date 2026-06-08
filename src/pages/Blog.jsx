@@ -1,8 +1,9 @@
+import Loading from '../components/Loading';
 import PostList from '../components/PostList';
-import { getAllPosts } from '../utils/posts';
+import { usePosts } from '../hooks/usePosts';
 
 export default function Blog() {
-  const posts = getAllPosts();
+  const { posts, loading, error } = usePosts();
 
   return (
     <div className="container page">
@@ -12,7 +13,12 @@ export default function Blog() {
           Writing on code, cooking, life, and everything in between.
         </p>
       </header>
-      <PostList posts={posts} />
+
+      {loading && <Loading />}
+      {error && (
+        <p className="empty-state">Could not load posts. Please try again later.</p>
+      )}
+      {!loading && !error && <PostList posts={posts} />}
     </div>
   );
 }

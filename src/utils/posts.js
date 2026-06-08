@@ -1,15 +1,12 @@
-/**
- * Placeholder blog post data.
- * Replace with Sanity CMS queries via utils/sanity.js when integrating.
- */
+import { fetchPosts, fetchPostBySlug, isSanityConfigured } from './sanity';
 
-const posts = [
+const fallbackPosts = [
   {
     id: '1',
     slug: 'why-i-started-writing',
     title: 'Why I Started Writing',
     excerpt:
-      'Putting thoughts into words changed how I think. Here\'s why I finally started a blog.',
+      "Putting thoughts into words changed how I think. Here's why I finally started a blog.",
     content: `
       <p>I've been meaning to write for years. Not for an audience, really — just to think more clearly.</p>
       <p>There's something about turning a vague idea into a sentence that forces you to actually understand it. Writing is thinking, just slower and more honest.</p>
@@ -19,7 +16,6 @@ const posts = [
     author: 'Chris',
     publishedAt: '2025-06-01',
     tags: ['personal', 'writing'],
-    coverImage: null,
   },
   {
     id: '2',
@@ -36,14 +32,12 @@ const posts = [
     author: 'Chris',
     publishedAt: '2025-05-28',
     tags: ['react', 'dev'],
-    coverImage: null,
   },
   {
     id: '3',
     slug: 'on-slow-mornings',
     title: 'On Slow Mornings',
-    excerpt:
-      'Coffee, quiet, and the case for not rushing into the day.',
+    excerpt: 'Coffee, quiet, and the case for not rushing into the day.',
     content: `
       <p>The first hour of the day sets the tone for everything after. I've learned that rushing it — checking email, scrolling, jumping straight into tasks — leaves me scattered by noon.</p>
       <p>Now I try to protect that first hour. Coffee, a walk if I can, maybe some reading. Nothing productive in the traditional sense. Everything productive in the way that actually matters.</p>
@@ -53,7 +47,6 @@ const posts = [
     author: 'Chris',
     publishedAt: '2025-05-20',
     tags: ['life', 'habits'],
-    coverImage: null,
   },
   {
     id: '4',
@@ -70,20 +63,25 @@ const posts = [
     author: 'Chris',
     publishedAt: '2025-05-12',
     tags: ['projects', 'learning'],
-    coverImage: null,
   },
 ];
 
-export function getAllPosts() {
-  return [...posts].sort(
+export async function getAllPosts() {
+  if (isSanityConfigured()) {
+    const posts = await fetchPosts();
+    if (posts.length > 0) return posts;
+  }
+
+  return [...fallbackPosts].sort(
     (a, b) => new Date(b.publishedAt) - new Date(a.publishedAt)
   );
 }
 
-export function getPostBySlug(slug) {
-  return posts.find((post) => post.slug === slug) ?? null;
-}
+export async function getPostBySlug(slug) {
+  if (isSanityConfigured()) {
+    const post = await fetchPostBySlug(slug);
+    if (post) return post;
+  }
 
-export function getRecentPosts(limit = 3) {
-  return getAllPosts().slice(0, limit);
+  return fallbackPosts.find((post) => post.slug === slug) ?? null;
 }

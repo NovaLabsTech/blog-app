@@ -1,15 +1,7 @@
-/**
- * Sanity CMS integration placeholder.
- *
- * When ready to connect:
- * 1. npm install @sanity/client
- * 2. Set environment variables (see .env.example)
- * 3. Implement fetchPosts() and fetchPostBySlug() below
- * 4. Update utils/posts.js to delegate to these functions
- */
+import { createClient } from '@sanity/client';
 
 export const sanityConfig = {
-  projectId: import.meta.env.VITE_SANITY_PROJECT_ID || '',
+  projectId: import.meta.env.VITE_SANITY_PROJECT_ID || 'al9s48yf',
   dataset: import.meta.env.VITE_SANITY_DATASET || 'production',
   apiVersion: import.meta.env.VITE_SANITY_API_VERSION || '2024-01-01',
   useCdn: true,
@@ -18,34 +10,48 @@ export const sanityConfig = {
 export const isSanityConfigured = () =>
   Boolean(sanityConfig.projectId && sanityConfig.dataset);
 
-/**
- * @example GROQ query for all posts:
- * *[_type == "post"] | order(publishedAt desc) {
- *   "id": _id,
- *   slug,
- *   title,
- *   excerpt,
- *   "content": body,
- *   author,
- *   publishedAt,
- *   tags,
- *   coverImage
- * }
- */
+const client = isSanityConfigured() ? createClient(sanityConfig) : null;
+
+const postFields = `
+  "id": _id,
+  "slug": slug.current,
+  title,
+  excerpt,
+  body,
+  author,
+  publishedAt,
+  tags
+`;
+
+const POSTS_QUERY = `*[_type == "post"] | order(publishedAt desc) { ${postFields} }`;
+
+const POST_BY_SLUG_QUERY = `*[_type == "post" && slug.current == $slug][0] { ${postFields} }`;
+
+function mapPost(doc) {
+  if (!doc) return null;
+
+  return {
+    id: doc.id,
+    slug: doc.slug,
+    title: doc.title,
+    excerpt: doc.excerpt || '',
+    body: doc.body,
+    author: doc.author || 'Chris',
+    publishedAt: doc.publishedAt,
+    tags: doc.tags || [],
+  };
+}
+
 export async function fetchPosts() {
-  if (!isSanityConfigured()) {
-    throw new Error('Sanity is not configured. Set VITE_SANITY_PROJECT_ID in .env');
-  }
-  // const client = createClient(sanityConfig);
-  // return client.fetch(POSTS_QUERY);
-  return [];
+  if (!client) return [];
+
+  const docs = await client.fetch(POSTS_QUERY);
+  return docs.map(mapPost);
 }
 
 export async function fetchPostBySlug(slug) {
-  if (!isSanityConfigured()) {
-    throw new Error('Sanity is not configured. Set VITE_SANITY_PROJECT_ID in .env');
-  }
-  // const client = createClient(sanityConfig);
-  // return client.fetch(POST_BY_SLUG_QUERY, { slug });
-  return null;
+  if (!client) return null;
+
+  const doc = await client.fetch(POST_BY_SLUG_QUERY, { slug });
+  return mapPost(doc);
 }
