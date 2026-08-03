@@ -1,6 +1,9 @@
 import { NavLink } from 'react-router-dom';
+import useAuth from '../hooks/useAuth';
 
 export default function Navbar() {
+  const { user } = useAuth();
+
   return (
     <header className="navbar">
       <div className="container navbar__inner">
@@ -26,6 +29,25 @@ export default function Navbar() {
           >
             Blog
           </NavLink>
+          {user ? (
+            <NavLink
+              to="/dashboard"
+              className={({ isActive }) =>
+                `navbar__link${isActive ? ' navbar__link--active' : ''}`
+              }
+            >
+              Dashboard
+            </NavLink>
+          ) : (
+            <NavLink
+              to="/login"
+              className={({ isActive }) =>
+                `navbar__link${isActive ? ' navbar__link--active' : ''}`
+              }
+            >
+              Login
+            </NavLink>
+          )}
         </nav>
       </div>
     </header>

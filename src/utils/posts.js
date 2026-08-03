@@ -1,4 +1,5 @@
 import { fetchPosts, fetchPostBySlug, isSanityConfigured } from './sanity';
+import { getStoredPosts } from './adminData';
 
 const fallbackPosts = [
   {
@@ -67,21 +68,48 @@ const fallbackPosts = [
 ];
 
 export async function getAllPosts() {
-  if (isSanityConfigured()) {
-    const posts = await fetchPosts();
-    if (posts.length > 0) return posts;
+  const storedPosts = getStoredPosts();
+  const combinedPosts = [...storedPosts, ...fallbackPosts].filter(Boolean);
+
+  if (storedPosts.length > 0) {
+    return [...combinedPosts].sort(
+      (a, b) => new Date(b.publishedAt) - new Date(a.publishedAt)
+    );
   }
 
-  return [...fallbackPosts].sort(
+  try {
+    if (isSanityConfigured()) {
+      const posts = await fetchPosts();
+      if (posts.length > 0) {
+        return [...posts, ...fallbackPosts].filter(Boolean).sort(
+          (a, b) => new Date(b.publishedAt) - new Date(a.publishedAt)
+        );
+      }
+    }
+  } catch (error) {
+    console.warn('Falling back to local posts because Sanity could not be reached', error);
+  }
+
+  return [...combinedPosts].sort(
     (a, b) => new Date(b.publishedAt) - new Date(a.publishedAt)
   );
 }
 
 export async function getPostBySlug(slug) {
-  if (isSanityConfigured()) {
-    const post = await fetchPostBySlug(slug);
-    if (post) return post;
+  const storedPosts = getStoredPosts();
+  const combinedPosts = [...storedPosts, ...fallbackPosts].filter(Boolean);
+
+  const localMatch = combinedPosts.find((post) => post.slug === slug);
+  if (localMatch) return localMatch;
+
+  try {
+    if (isSanityConfigured()) {
+      const post = await fetchPostBySlug(slug);
+      if (post) return post;
+    }
+  } catch (error) {
+    console.warn('Falling back to local content because Sanity could not be reached', error);
   }
 
-  return fallbackPosts.find((post) => post.slug === slug) ?? null;
+  return null;
 }
